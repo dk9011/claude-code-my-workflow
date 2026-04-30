@@ -42,11 +42,8 @@ pipeline_env$PROJECT_SEED <- PROJECT_SEED
 pipeline_env$OUT_DIR      <- OUT_DIR
 
 pipeline <- c(
-  "01_load.R",
-  "02_clean.R",
-  "03_analyze.R",
-  "04_tables.R",
-  "05_figures.R"
+  "00_construct_proxies.R",
+  "01_clean.R"
 )
 
 message("Running reproducibility pipeline with seed ", PROJECT_SEED, "...")

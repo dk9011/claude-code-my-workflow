@@ -220,7 +220,7 @@ class IssueDetector:
         """Check R script for syntax errors."""
         try:
             result = subprocess.run(
-                ['Rscript', '-e', f'parse("{filepath}")'],
+                ['Rscript', '-e', f'parse("{str(filepath).replace(chr(92), "/")}")'],
                 capture_output=True,
                 text=True,
                 timeout=10
@@ -242,7 +242,9 @@ class IssueDetector:
         for i, line in enumerate(lines, 1):
             if re.search(r'["\'][/\\]|["\'][A-Za-z]:[/\\]', line):
                 if not re.search(r'http:|https:|file://|/tmp/', line):
-                    issues.append(i)
+                    # Exclude regex patterns (e.g. "\\.csv$", "^[0-9]")
+                    if not re.search(r'"\\\\[.^$*+?{|()[]', line):
+                        issues.append(i)
 
         return issues
 
