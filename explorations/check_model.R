@@ -1,0 +1,1 @@
+library(fixest); library(here); m <- readRDS(here("scripts","R","_outputs","did_event.rds")); ct <- as.data.frame(coeftable(m)); cat("Cols:", paste(names(ct), collapse=", "), "\n"); cat("Row 1:", rownames(ct)[1], "\n"); cat("Row 2:", rownames(ct)[2], "\n"); cat("Nrow:", nrow(ct), "\n")
