@@ -45,7 +45,8 @@ pipeline <- c(
   "00_construct_proxies.R",
   "01_clean.R",
   "02_analyze.R",
-  "03_figures.R"
+  "03_figures.R",
+  "04_tables.R"
 )
 
 message("Running reproducibility pipeline with seed ", PROJECT_SEED, "...")
