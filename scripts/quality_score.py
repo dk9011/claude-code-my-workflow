@@ -240,11 +240,20 @@ class IssueDetector:
         lines = content.split('\n')
 
         for i, line in enumerate(lines, 1):
-            if re.search(r'["\'][/\\]|["\'][A-Za-z]:[/\\]', line):
-                if not re.search(r'http:|https:|file://|/tmp/', line):
-                    # Exclude regex patterns (e.g. "\\.csv$", "^[0-9]")
-                    if not re.search(r'"\\\\[.^$*+?{|()[]', line):
-                        issues.append(i)
+            # Unix absolute path (starts with /) or Windows drive (C:\, C:/)
+            is_unix_path    = bool(re.search(r'["\']/', line))
+            is_windows_path = bool(re.search(r'["\'][A-Za-z]:[/\\]', line))
+            if not (is_unix_path or is_windows_path):
+                continue
+            if re.search(r'http:|https:|file://|/tmp/', line):
+                continue
+            # Exclude regex patterns (e.g. "\\.csv$", "^[0-9]")
+            if re.search(r'"\\\\[.^$*+?{|()\[]', line):
+                continue
+            # Exclude escape sequences (e.g. "\n", "\t", "\r")
+            if re.search(r'["\']\\[ntrsfvab0]', line):
+                continue
+            issues.append(i)
 
         return issues
 
