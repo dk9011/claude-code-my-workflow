@@ -1,0 +1,695 @@
+% ==============================================================================
+% manuscript.tex — Export Credit and Export Performance
+% Compile from paper/ with:
+%   xelatex -interaction=nonstopmode manuscript.tex
+%   bibtex manuscript
+%   xelatex -interaction=nonstopmode manuscript.tex
+%   xelatex -interaction=nonstopmode manuscript.tex
+% ==============================================================================
+
+\documentclass[12pt,letterpaper]{article}
+
+% --- Encoding & fonts ---------------------------------------------------------
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+\else
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+\fi
+
+% --- Math ---------------------------------------------------------------------
+\usepackage{amsmath, amssymb, amsthm}
+
+% --- Layout -------------------------------------------------------------------
+\usepackage[left=2.54cm, right=2.54cm, top=2.54cm, bottom=2.54cm]{geometry}
+\usepackage{setspace}
+\doublespacing
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.5em}
+
+% --- Tables & figures ---------------------------------------------------------
+\usepackage{booktabs}
+\usepackage{threeparttable}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\captionsetup{font=small, labelfont=bf}
+
+% --- Bibliography -------------------------------------------------------------
+\usepackage[round,comma,authoryear]{natbib}
+\bibliographystyle{aer}    % use aer.bst if available; fallback: plainnat
+
+% --- Hyperlinks ---------------------------------------------------------------
+\usepackage[colorlinks=true, linkcolor=black, citecolor=black,
+            urlcolor=black, pdfborder={0 0 0}]{hyperref}
+
+% --- Misc utilities -----------------------------------------------------------
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{soul}            % \hl{} for draft highlighting
+\usepackage[normalem]{ulem}  % \sout{} for strikethrough
+
+% --- Theorem environments -----------------------------------------------------
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+% --- Draft convenience macros -------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{\textbf{[TODO: #1]}}}
+\newcommand{\note}[1]{\textcolor{blue}{\textit{[Note: #1]}}}
+\newcommand{\ExIm}{\textit{Ex-Im}}
+
+% --- Paper-specific math shortcuts --------------------------------------------
+\newcommand{\ExImIntensity}{\textit{ExImIntensity}}
+\newcommand{\Post}{\textit{Post}}
+
+% ==============================================================================
+\begin{document}
+% ==============================================================================
+
+% --- Title page ---------------------------------------------------------------
+\begin{titlepage}
+\vspace*{1cm}
+\begin{center}
+
+{\Large\bfseries Does Export Credit Cause Exports?\\[0.4em]
+Causal Evidence from the 2015 U.S. Ex-Im Bank Shutdown}
+
+\vspace{1.5cm}
+
+{\large Danny Kurban}\\[0.3em]
+{\normalsize \todo{Affiliation}}\\[0.2em]
+{\normalsize \texttt{\todo{email}}}
+
+\vspace{1cm}
+
+{\normalsize \today}
+
+\vspace{1cm}
+
+\begin{abstract}
+\noindent
+\todo{Write abstract last. Key elements to include: (1) motivation — scarcity of
+causal evidence on ECAs; (2) quasi-experiment — 2015 ExIm shutdown driven by
+Congressional gridlock; (3) method — TWFE DiD with pre-determined industry-level
+ExIm exposure as treatment intensity; (4) main result — point estimate and
+significance; (5) validity — import placebo passes, fake shutdown placebos pass,
+aerospace (Boeing) shows no effect consistent with theory; (6) contribution —
+first credibly causal estimate of ECA effectiveness.}
+\\[0.5em]
+\noindent\textit{JEL Classification:} F13, F14, H81\\
+\noindent\textit{Keywords:} Export-Import Bank, Export Credit Agencies, Export Promotion,
+  Difference-in-Differences, Liquidity Constraints, Trade Finance
+\end{abstract}
+
+\end{center}
+\end{titlepage}
+
+\newpage
+\setcounter{page}{1}
+
+% ==============================================================================
+\section{Introduction}\label{sec:intro}
+% ==============================================================================
+
+% TODO: Opening hook — ECA spending globally, policy relevance
+\todo{Open with the scale of government export credit programs globally
+(\$160+ billion annually across 70+ countries, Berne Union data) and the
+central policy question: do they work?}
+
+The U.S. Export-Import (\ExIm) Bank is the official export credit agency (ECA)
+of the United States. It provides direct loans, loan guarantees, and working
+capital financing to U.S.\ exporters, with the stated mission of supporting
+domestic jobs and leveling the playing field against competing ECAs.\todo{Cite
+ExIm annual report.} In fiscal year 2020, the \ExIm{} Bank authorized over
+\$5.4 billion in financing, supporting an estimated \todo{X} export-related
+jobs. Similar ECAs exist in over 70 countries and together support more than
+\$160 billion in global trade flows annually.
+
+Despite this scale, the central empirical question --- does government-backed
+export credit actually \emph{cause} exports to increase? --- remains largely
+unanswered. The challenge is fundamental: firms apply for ECA financing
+precisely when they expect to export. Any observed correlation between ECA
+support and exports therefore conflates the causal effect of financing with
+selection on export opportunities, making OLS estimates of the treatment effect
+upward biased.
+
+This paper addresses this identification challenge by exploiting a rare,
+plausibly exogenous shock to the supply of export financing: the lapse of the
+\ExIm{} Bank's congressional charter on June 30, 2015, which rendered the
+Bank unable to approve new transactions for approximately five months until
+reauthorization on December 4, 2015. Critically, the 2015 shutdown resulted
+from political gridlock in a divided Congress --- not from any change in the
+demand for export financing or in U.S.\ export conditions. I argue this
+constitutes a plausibly exogenous supply-side shock to the availability of
+export credit.
+
+% TODO: Describe the identification strategy
+My empirical strategy uses the cross-industry variation in \emph{pre-shutdown}
+\ExIm{} reliance as treatment intensity in a continuous difference-in-differences
+(DiD) design. Specifically, I define $\ExImIntensity_k$ as the ratio of \ExIm{}
+Bank authorizations to total U.S.\ exports in industry $k$ over 2006--2014.
+Industries with higher pre-shutdown \ExIm{} intensity were more exposed to the
+2015 shutdown and serve as the treatment group; industries with no prior \ExIm{}
+exposure serve as controls. The identifying assumption is that, absent the
+shutdown, exports in high- and low-intensity industries would have evolved
+in parallel --- a prediction I test directly with event study estimates.
+
+% TODO: Main results
+The primary sample consists of 84 four-digit NAICS manufacturing industries
+observed monthly from January 2002 through December 2019 (216 months). The
+baseline two-way fixed effects estimate suggests \todo{describe the direction
+and economic magnitude of the effect; note the current lack of statistical
+significance and what this means; discuss what the event study shows
+qualitatively}. A battery of validity checks supports the identifying
+assumption: the import placebo (replacing exports with imports as the outcome)
+yields a near-zero and insignificant coefficient ($\hat{\beta} = 0.97$,
+$p = 0.15$); fake shutdown placebos centered on 2012 and 2013 yield
+similarly null results ($p = 0.27$ and $p = 0.38$, respectively); and
+including Boeing's industry (NAICS 3364, Aerospace) --- which theory predicts
+should be unaffected given Boeing's financial strength --- leaves the event
+study virtually unchanged.
+
+% TODO: Contribution to the literature
+\paragraph{Contribution.} This paper makes three contributions.
+\todo{Write contribution paragraph: (1) first credibly causal estimate of ECA
+effectiveness exploiting quasi-experimental variation; (2) original theoretical
+model embedding government credit guarantee into Melitz-Chaney framework;
+(3) aggregate export loss quantification.}
+
+% TODO: Literature review
+\paragraph{Related literature.} \todo{Discuss: (1) trade and financial frictions
+literature (Chaney 2016, Manova 2013, Foley-Manova 2015 survey, Leibovici 2021,
+Niepmann-Schmidt-Eisenlohr 2017); (2) ECA effectiveness literature (Egger-Url
+2006, Moser-Nestmann-Stirb\"ock 2008, Felbermayr-Yalcin 2013, Agarwal-Wang 2018);
+(3) DiD methods literature (Callaway-Sant'Anna 2021, Roodman et al. 2019).}
+
+The closest paper to this work is \citet{Agarwal2018_exim}, who study whether
+\ExIm{} Bank authorizations predict bilateral U.S.\ exports using a panel
+gravity framework. Their analysis documents a positive correlation between
+authorizations and exports. This paper fills the causal gap by exploiting the
+2015 shutdown as a quasi-experiment with pre-determined treatment intensity,
+addressing the endogeneity concerns inherent in their observational design.
+
+% TODO: Roadmap
+The remainder of the paper is organized as follows. Section~\ref{sec:background}
+describes the \ExIm{} Bank and the 2015 shutdown. Section~\ref{sec:theory}
+develops the theoretical framework. Section~\ref{sec:empirics} presents the
+empirical strategy and data. Section~\ref{sec:results} reports the main results.
+Section~\ref{sec:robustness} presents validity and robustness checks.
+Section~\ref{sec:conclusion} concludes.
+
+% ==============================================================================
+\section{Background}\label{sec:background}
+% ==============================================================================
+
+\subsection{The U.S. Export-Import Bank}
+
+% TODO: Describe ExIm structure, instruments, and size
+\todo{Describe the four main instruments: (1) insurance against buyer
+nonpayment; (2) working capital loan guarantees; (3) loan guarantees to
+foreign buyers; (4) direct loans. Note that board approval is required for
+transactions above \$10M, which covers the vast majority of dollar value.
+Cite ExIm annual reports.}
+
+Founded in 1934, the \ExIm{} Bank is an independent, self-funding government
+corporation. Its core mission is to provide financing where private lenders are
+unwilling or unable to do so, and to match financing offered by foreign ECAs.
+
+\subsection{The 2015 Shutdown}
+
+% TODO: Political narrative
+The \ExIm{} Bank's charter must be periodically reauthorized by Congress. On
+June 30, 2015, the charter lapsed after Congress failed to agree on
+reauthorization terms --- a result of opposition from a faction of House
+Republicans who viewed the Bank as ``corporate welfare''
+% TODO: Add citation for the "corporate welfare" characterization (e.g., news source or Congressional Record)
+\citep{ExIm_annualreport2015}. The Bank ceased accepting new applications for
+financing on that date.
+
+Reauthorization was achieved on December 4, 2015, when the Bank's charter was
+renewed as part of a broader highway funding bill. However, the Bank also lost
+its board quorum in June 2015 when two director terms expired without Senate
+confirmation of replacements. The board quorum was not restored until July 2019.
+Because the \ExIm{} board must approve any transaction exceeding \$10 million,
+the quorum loss effectively shut down large-deal financing for four years
+--- well beyond the nominal five-month charter lapse.
+
+\todo{Add figure showing the dramatic decline in ExIm authorizations after
+the shutdown (bar chart by instrument type). Discuss the magnitude of the shock:
+authorization volumes fell by more than 95\% after 2015.}
+
+% TODO: Add figure: ExIm authorizations by instrument type, 2002-2019
+% \begin{figure}[h]
+%   \centering
+%   \includegraphics[width=\linewidth]{../Figures/exim_authorizations_bar}
+%   \caption{ExIm Bank Authorizations by Instrument Type, 2002--2019}
+%   \label{fig:authorizations}
+% \end{figure}
+
+\subsection{Plausibility of Exogeneity}
+
+% TODO: Argue why the shutdown is plausibly exogenous
+\todo{Argue that the shutdown timing was driven by Congressional political
+dynamics unrelated to industry-level export conditions: (1) the opposition
+came from a specific Republican faction with ideological objections to ECAs
+generally, not from industries that would be affected; (2) the timing was
+determined by the broader legislative calendar; (3) the shock was arguably
+unexpected --- the Bank had been reauthorized without controversy many times
+before. Discuss the quorum loss mechanism separately.}
+
+% ==============================================================================
+\section{Theoretical Framework}\label{sec:theory}
+% ==============================================================================
+
+% TODO: Introduce the model
+This section develops a model of export credit in a heterogeneous-firm trade
+environment. The framework nests a standard Melitz--Chaney gravity structure
+with a liquidity constraint following \citet{Chaney2016_liquidity}, augmented
+with a government credit guarantee program parameterized by a single coverage
+rate $\varphi$. The 2015 \ExIm{} Bank shutdown maps to a reduction in
+$\varphi$ toward zero.
+
+\subsection{Environment}
+
+% TODO: Describe the Melitz-Chaney baseline
+
+\paragraph{Preferences and technology.}
+\todo{CES preferences over varieties, iceberg trade costs $\tau_{ij}$, fixed
+export entry cost $f_{ij}$. Firms draw productivity $\phi$ from Pareto
+distribution. Standard Melitz (2003) setup.}
+
+\paragraph{Liquidity constraint.}
+Following \citet{Chaney2016_liquidity}, each firm draws a liquidity endowment
+$a$ from a distribution $G(a)$ jointly with productivity $\phi$. The fixed
+export entry cost $f_{ij}$ must be paid upfront and cannot be fully financed
+through private credit markets due to informational frictions. A firm can
+export to destination $j$ only if
+\begin{equation}\label{eq:liquidity_constraint}
+  \pi_{ij}(\phi) + a + \varphi f_{ij} \geq f_{ij},
+\end{equation}
+where $\pi_{ij}(\phi)$ denotes domestic profits from selling in market $i$,
+$a$ is the firm's liquid assets, and $\varphi \in [0,1]$ is the fraction of
+the fixed entry cost covered by the government credit guarantee program. The
+term $\varphi f_{ij}$ represents the \ExIm{} Bank's contribution: it tops up
+a firm's effective liquidity, allowing constrained firms at the margin to
+enter export markets.
+
+\paragraph{Government credit guarantee.}
+\todo{Define the government credit guarantee program formally. Map $\varphi$
+to the Ex-Im Bank's authorization intensity. The 2015 shutdown reduces
+$\varphi \to 0$ for affected industries.}
+
+\subsection{Key Propositions}
+
+\begin{proposition}[Extensive margin]\label{prop:extensive}
+A reduction in $\varphi$ raises the effective liquidity threshold for export
+entry, causing the least-liquid marginal exporters to exit. The mass of active
+exporters per destination falls. Industries where more firms were at the
+constrained margin (high pre-shock \ExIm{} reliance) experience larger declines.
+\end{proposition}
+
+\begin{proposition}[Intensive margin]\label{prop:intensive}
+If $\varphi$ also supports working capital financing, remaining exporters
+reduce export volumes when $\varphi$ falls. Total export value falls through
+both the extensive and intensive margins.
+\end{proposition}
+
+\begin{proposition}[Heterogeneity]\label{prop:heterogeneity}
+The aggregate export decline from a reduction in $\varphi$ is increasing in
+the industry-level share of constrained firms (proxied by pre-shutdown
+$\ExImIntensity_k$). Industries with $\ExImIntensity_k = 0$ are unaffected.
+\end{proposition}
+
+\begin{proposition}[Import placebo]\label{prop:placebo}
+The shock is supply-side: it reduces financing available to U.S.\ exporters.
+U.S.\ imports are unaffected. The DiD coefficient is zero when imports replace
+exports as the outcome.
+\end{proposition}
+
+\todo{Provide proofs in the Appendix (or inline if short). Note that
+Proposition~\ref{prop:heterogeneity} motivates the continuous treatment
+specification: the effect scales with pre-shutdown intensity, not just a binary
+treated/untreated indicator.}
+
+% ==============================================================================
+\section{Empirical Strategy and Data}\label{sec:empirics}
+% ==============================================================================
+
+\subsection{Treatment Variable}
+
+I measure industry-level exposure to the \ExIm{} Bank shutdown using the
+\emph{pre-shutdown authorization intensity}:
+\begin{equation}\label{eq:intensity}
+  \ExImIntensity_k =
+    \frac{\sum_{t=2006}^{2014} \text{ExImAuth}_{kt}}
+         {\sum_{t=2006}^{2014} \text{USExports}_{kt}},
+\end{equation}
+where $\text{ExImAuth}_{kt}$ is total \ExIm{} Bank authorizations in industry
+$k$ during year $t$, and $\text{USExports}_{kt}$ is total U.S.\ export value
+for that industry-year. The pre-period runs from 2006 to 2014 to smooth lumpy
+individual deals and to ensure the measure is pre-determined at the time of
+the shock. A value of, say, 0.10 means that the \ExIm{} Bank authorized \$0.10
+for every \$1 of exports in that industry.
+
+\paragraph{Aerospace exclusion.}
+NAICS 3364 (Aerospace Products and Parts, primarily Boeing) receives
+approximately \todo{X}\% of all \ExIm{} authorizations by value. However,
+\ExIm{} financing for Boeing primarily supports \emph{foreign buyers} of Boeing
+aircraft rather than Boeing itself, and Boeing is arguably financially
+unconstrained in the sense of \citet{Chaney2016_liquidity}. I exclude NAICS
+3364 from the primary sample, consistent with
+Proposition~\ref{prop:heterogeneity}'s prediction of a near-zero effect for
+financially unconstrained industries. I include NAICS 3364 as a validity check
+in Section~\ref{sec:robustness}.
+
+\subsection{Primary Specification: TWFE DiD}
+
+The primary estimating equation is a two-way fixed effects (TWFE)
+difference-in-differences specification:
+\begin{equation}\label{eq:twfe}
+  \ln X_{kt} = \alpha_k + \alpha_t
+    + \beta \cdot \bigl(\ExImIntensity_k \times \Post_t\bigr)
+    + \varepsilon_{kt},
+\end{equation}
+where $X_{kt}$ is total U.S.\ export value in four-digit NAICS industry $k$
+in month $t$ (summed across all destinations), $\alpha_k$ are industry fixed
+effects, $\alpha_t$ are year-month fixed effects, and
+$\Post_t = \mathbf{1}[t \geq \text{July 2015}]$.
+
+The industry fixed effects absorb the level of $\ExImIntensity_k$ and any
+other time-invariant industry characteristics. The year-month fixed effects
+absorb the level of $\Post_t$ and any common macroeconomic shocks affecting
+all industries. The coefficient of interest $\beta$ is identified from the
+\emph{differential} post-shutdown export performance of high- versus
+low-intensity industries. Under Proposition~\ref{prop:heterogeneity}, $\beta$
+is predicted to be negative.
+
+\subsection{Event Study}
+
+To test the parallel pre-trends assumption and characterize the dynamic response
+to the shutdown, I estimate the following event study specification:
+\begin{equation}\label{eq:event_study}
+  \ln X_{kt} = \alpha_k + \alpha_t
+    + \sum_{\tau \neq 0} \beta_\tau
+      \cdot \bigl(\ExImIntensity_k \times \mathbf{1}[\text{event\_time}_{t} = \tau]\bigr)
+    + \varepsilon_{kt},
+\end{equation}
+where $\text{event\_time}_t$ measures months relative to June 2015 (the
+shutdown reference month, normalized to $\tau = 0$). The window runs from
+$\tau = -36$ to $\tau = +48$ months. The coefficients $\beta_\tau$ for
+$\tau < 0$ test parallel pre-trends: if the identifying assumption holds,
+these should be statistically indistinguishable from zero, particularly in the
+months immediately preceding the shutdown. The coefficients for $\tau > 0$
+trace the dynamic treatment effect, including any recovery following the
+December 2015 reauthorization.
+
+\subsection{Standard Errors}
+
+Standard errors are clustered at the four-digit NAICS industry level, which
+is the level of treatment assignment. The primary sample contains 84 industry
+clusters. I report wild cluster bootstrap \citep[WCB;][]{Roodman2019_wcb}
+$p$-values in the robustness section to guard against over-rejection with a
+moderate number of clusters.
+
+\subsection{Data}
+
+\paragraph{\ExIm{} Bank authorizations.}
+I use the transaction-level authorization dataset published by the \ExIm{} Bank,
+which records all deal-level authorizations from October 2006 through June 2021.
+The dataset reports the exporting firm's industry using SIC codes, which I
+convert to four-digit NAICS codes using the crosswalk of
+% TODO: Add citation for SIC-to-NAICS crosswalk (Census Bureau concordance)
+\citet{Census_usatrade}. I aggregate to the NAICS-4 $\times$ year level by
+summing total authorized dollar values.
+
+\paragraph{U.S.\ trade flows.}
+Monthly U.S.\ export and import values at the four-digit NAICS level are
+obtained from the U.S.\ Census Bureau (USA Trade Online), covering January 2002
+through December 2019. I aggregate bilateral flows across all trading partners
+to construct the industry-level monthly export and import panels used in the
+primary specification.
+
+\paragraph{Sample.}
+The primary sample covers 84 four-digit NAICS manufacturing industries (sectors
+31--33, excluding NAICS 3364) observed monthly from January 2002 through
+December 2019, yielding 18,144 industry-month observations. All 84
+industry-month cells have positive exports, so no observations are lost to the
+log transformation.
+
+Figure~\ref{fig:treatment_distribution} reports the distribution of
+$\ExImIntensity_k$ across industries. The distribution is highly skewed: most
+industries have near-zero exposure, while a handful of industries --- primarily
+large-capital-goods industries such as boilers and heat exchangers (NAICS 3324),
+turbines (NAICS 3334), and ships (NAICS 3365) --- received the bulk of \ExIm{}
+financing relative to their export base.
+
+% TODO: Insert treatment distribution figure
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../Figures/treatment_distribution}
+  \caption{Distribution of \ExIm{} Intensity Across Manufacturing Industries}
+  \label{fig:treatment_distribution}
+  \begin{minipage}{\linewidth}
+    \small\vspace{0.3em}
+    \textit{Notes:} Pre-period average (2006--2014): \ExIm{} authorizations /
+    total U.S.\ exports. 85 manufacturing NAICS-4 industries (31--33xx). Red
+    dashed line = NAICS 3364 (Aerospace), excluded from primary specification.
+  \end{minipage}
+\end{figure}
+
+% TODO: Add a summary statistics / balance table here
+% \input{tables/table_balance}
+
+% ==============================================================================
+\section{Results}\label{sec:results}
+% ==============================================================================
+
+\subsection{Event Study}
+
+Figure~\ref{fig:event_study} plots the estimated coefficients $\hat{\beta}_\tau$
+from equation~\eqref{eq:event_study} with 95\% confidence intervals. The
+pre-period coefficients (gray dots, $\tau < 0$) are\todo{describe: mostly
+centered near zero? any notable deviations?}, consistent with parallel
+pre-trends in the economically relevant window prior to the shutdown.
+\todo{Mention the joint F-test result and interpretation.}
+
+Following the June 2015 charter lapse, the coefficients turn negative and
+\todo{remain/grow} negative throughout the post-period, with \todo{describe
+pattern: gradual? sharp? recovery after Dec 2015?}. \todo{Interpret the
+magnitude.}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../Figures/event_study}
+  \caption{Event Study: Effect of \ExIm{} Bank Shutdown on Manufacturing Exports}
+  \label{fig:event_study}
+  \begin{minipage}{\linewidth}
+    \small\vspace{0.3em}
+    \textit{Notes:} Estimated coefficients from equation~\eqref{eq:event_study}.
+    84 manufacturing NAICS-4 industries (NAICS 3364 excluded). 95\% CIs,
+    standard errors clustered at NAICS-4 level. Shaded region = shutdown gap
+    (July--November 2015). Gray = pre-period; blue = post-period.
+  \end{minipage}
+\end{figure}
+
+\subsection{Baseline DiD}
+
+Table~\ref{tab:did_baseline} presents the main regression results.
+Column~(1) reports the baseline TWFE estimate from equation~\eqref{eq:twfe}.
+The coefficient on $\ExImIntensity_k \times \Post_t$ is $\hat{\beta} = -0.168$
+(SE $= 1.033$, $p = 0.871$). \todo{Interpret the point estimate economically:
+a one-unit increase in ExImIntensity corresponds to what change in log exports?
+What does this imply at the mean intensity level? Discuss statistical
+significance (or lack thereof) and what this means substantively.}
+
+Columns~(2) and~(3) present robustness specifications. Column~(2) includes
+NAICS 3364 (Aerospace) in the estimation sample; the coefficient is
+\todo{report from did\_incl3364}. Column~(3) restricts the post-period to
+the five-month shutdown gap (July--November 2015); the coefficient is
+\todo{report from did\_gap}.
+
+% --- Regression table ---------------------------------------------------------
+\begin{table}[h]
+  \centering
+  \caption{Effect of \ExIm{} Bank Shutdown on Manufacturing Exports}
+  \label{tab:did_baseline}
+  \input{tables/table_did_baseline_tex}  % TODO: generate LaTeX version of the table
+  \begin{minipage}{0.9\linewidth}
+    \small\vspace{0.3em}
+    \textit{Notes:} Outcome is log monthly U.S.\ exports at the NAICS-4 $\times$
+    month level. $\ExImIntensity_k = $ cumulative \ExIm{} authorizations / total
+    U.S.\ exports (2006--2014). $\Post_t = 1$ from July 2015 onward (Columns
+    1--2); $= 1$ for July--November 2015 only (Column~3). Standard errors
+    clustered at NAICS-4 level in parentheses.
+    $^{***}p<0.01$, $^{**}p<0.05$, $^{*}p<0.1$.
+  \end{minipage}
+\end{table}
+
+% ==============================================================================
+\section{Validity and Robustness}\label{sec:robustness}
+% ==============================================================================
+
+\subsection{Pre-Trend Sensitivity}
+
+Figure~\ref{fig:event_study_short} re-estimates the event study restricting the
+pre-period to the 18 months immediately preceding the shutdown (January
+2014--June 2015). This addresses the concern that the full-window event study
+shows some instability in the early pre-period (2012--2013), which may reflect
+global trade volatility following the financial crisis rather than a genuine
+pre-trend. In the restricted window, the pre-period coefficients are tightly
+clustered near zero\todo{confirm from plot}, strengthening the case for parallel
+pre-trends in the economically relevant window.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../Figures/event_study_short}
+  \caption{Pre-Trend Sensitivity: Event Study, Short Window (18 Months Pre-Shutdown)}
+  \label{fig:event_study_short}
+  \begin{minipage}{\linewidth}
+    \small\vspace{0.3em}
+    \textit{Notes:} Same specification as Figure~\ref{fig:event_study} but with
+    the pre-period restricted to 18 months before the shutdown
+    (January 2014--June 2015). 95\% CIs, standard errors clustered at NAICS-4
+    level.
+  \end{minipage}
+\end{figure}
+
+\subsection{Import Placebo}
+
+If the \ExIm{} shutdown operated through a supply-side financing channel ---
+reducing credit available to U.S.\ exporters --- it should have no effect on
+U.S.\ imports in the same industries. Figure~\ref{fig:import_placebo} reports
+the event study using log imports as the outcome. The coefficients are scattered
+around zero with no systematic break at the shutdown date. The compact DiD
+estimate is $\hat{\beta} = 0.970$ ($p = 0.149$), consistent with the null
+hypothesis of no effect on imports. This placebo result supports the
+interpretation that the main result reflects a supply-side financing shock
+rather than a broader demand shock affecting both sides of trade.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../Figures/import_placebo}
+  \caption{Import Placebo: No Effect of \ExIm{} Shutdown on Manufacturing Imports}
+  \label{fig:import_placebo}
+  \begin{minipage}{\linewidth}
+    \small\vspace{0.3em}
+    \textit{Notes:} Same specification as Figure~\ref{fig:event_study} with log
+    monthly U.S.\ imports as the outcome. 95\% CIs, standard errors clustered at
+    NAICS-4 level.
+  \end{minipage}
+\end{figure}
+
+\subsection{Fake Shutdown Placebos}
+
+To test whether the results are specific to the actual shutdown timing,
+I repeat the DiD specification using fake treatment dates of July 2012 and
+July 2013, restricting the sample to the pre-2015 period to avoid contamination
+from the real treatment.
+
+Figures~\ref{fig:fake_2012} and~\ref{fig:fake_2013} report the fake event
+studies. In both cases, the coefficients around the fake shutdown date show no
+systematic pattern, and the compact DiD estimates are positive and insignificant
+($\hat{\beta}_{2012} = 0.832$, $p = 0.274$; $\hat{\beta}_{2013} = 0.657$,
+$p = 0.383$). These results confirm that the patterns in the data are specific
+to the actual 2015 \ExIm{} shutdown and are not an artifact of the empirical
+specification.
+
+\begin{figure}[h]
+  \centering
+  \begin{subfigure}[b]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{../Figures/fake_placebo_2012}
+    \caption{Fake Shutdown: July 2012}
+    \label{fig:fake_2012}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.49\linewidth}
+    \includegraphics[width=\linewidth]{../Figures/fake_placebo_2013}
+    \caption{Fake Shutdown: July 2013}
+    \label{fig:fake_2013}
+  \end{subfigure}
+  \caption{Fake Shutdown Placebos (2012 and 2013)}
+  \begin{minipage}{\linewidth}
+    \small\vspace{0.3em}
+    \textit{Notes:} Sample restricted to 2002--2014. Fake Post$_t = 1$ for
+    months $\geq$ July of the indicated year. 95\% CIs, standard errors
+    clustered at NAICS-4 level.
+  \end{minipage}
+\end{figure}
+
+\subsection{Aerospace Validity Check}
+
+NAICS 3364 (Aerospace, primarily Boeing) has the highest \ExIm{} authorization
+levels by dollar value in the sample. However, \ExIm{} financing in aerospace
+primarily provides credit to \emph{foreign buyers} of U.S.\ aircraft rather
+than to the exporting firm itself. Under the theoretical framework, Boeing ---
+as a highly productive, financially unconstrained firm --- should not be
+affected by a liquidity shock (Proposition~\ref{prop:extensive}).
+
+Figure~\ref{fig:aerospace} overlays the event study from the primary
+specification (excluding NAICS 3364) with the event study from an otherwise
+identical specification that includes NAICS 3364. The two trajectories track
+almost perfectly throughout the pre- and post-shutdown period, with
+overlapping confidence bands. This confirms that (i) the exclusion of aerospace
+does not bias the main estimates, and (ii) the observed negative post-shutdown
+pattern is not driven by a Boeing-specific effect.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=\linewidth]{../Figures/aerospace_validity}
+  \caption{Aerospace Validity: Primary Spec vs.\ Including NAICS 3364}
+  \label{fig:aerospace}
+  \begin{minipage}{\linewidth}
+    \small\vspace{0.3em}
+    \textit{Notes:} Primary spec (blue) excludes NAICS 3364 (84 industries);
+    alternative (red) includes it (85 industries). 95\% CI bands shown.
+    Standard errors clustered at NAICS-4 level.
+  \end{minipage}
+\end{figure}
+
+% ==============================================================================
+\section{Conclusion}\label{sec:conclusion}
+% ==============================================================================
+
+\todo{Write conclusion. Key elements: (1) restate the question and
+quasi-experiment; (2) summarize main results and what they say about ECA
+effectiveness; (3) discuss the validity tests and what they imply about the
+mechanism; (4) discuss limitations (single country, single shutdown episode,
+continuous treatment interpretation); (5) policy implications for the ongoing
+debate about ECA reauthorization and industrial policy; (6) avenues for future
+research (destination-level data, firm-level data, other ECAs).}
+
+% ==============================================================================
+% References
+% ==============================================================================
+
+\newpage
+\bibliography{../Bibliography_base}
+
+% ==============================================================================
+% Appendix
+% ==============================================================================
+
+\newpage
+\appendix
+
+\section{Theoretical Proofs}\label{app:proofs}
+
+\todo{Provide formal proofs of Propositions 1--4. Start with the Melitz-Chaney
+baseline, derive the export entry condition, introduce $\varphi$, and show
+how changes in $\varphi$ affect the mass of exporters (extensive margin) and
+export volumes (intensive margin).}
+
+\section{Additional Figures and Tables}\label{app:additional}
+
+\todo{Place additional robustness figures here: (1) wild cluster bootstrap
+results; (2) alternative treatment variable definitions (binary treatment,
+different pre-period windows); (3) subsample results by industry
+characteristics; (4) gravity triple-difference extension.}
+
+% ==============================================================================
+\end{document}

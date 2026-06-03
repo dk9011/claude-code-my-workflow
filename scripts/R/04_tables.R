@@ -111,10 +111,9 @@ models <- list(
 coef_map <- c("treatment" = "ExImIntensity_k × Post")
 
 gof_map <- tribble(
-  ~raw,                  ~clean,       ~fmt,
-  "nobs",                "Observations", 0,
-  "adj.r.squared",       "Adj. R²", 3,
-  "within.r.squared",    "Within R²", 3
+  ~raw,             ~clean,         ~fmt,
+  "nobs",           "Observations", 0,
+  "adj.r.squared",  "Adj. R²",      3
 )
 
 fe_rows <- tribble(
@@ -133,7 +132,8 @@ table_notes <- paste(
   "*** p<0.01, ** p<0.05, * p<0.1."
 )
 
-out_path <- file.path(TAB_DIR, "table_did_baseline.docx")
+out_docx <- file.path(TAB_DIR, "table_did_baseline.docx")
+out_tex  <- file.path(TAB_DIR, "table_did_baseline_tex.tex")
 
 modelsummary(
   models,
@@ -144,10 +144,63 @@ modelsummary(
   fmt       = 3,
   title     = "Effect of Ex-Im Bank Shutdown on Manufacturing Exports",
   notes     = table_notes,
-  output    = out_path
+  output    = out_docx
+)
+message(sprintf("Saved: %s", out_docx))
+
+# LaTeX version — hand-built booktabs tabular; no extra packages required.
+# Manuscript wraps this in \begin{table}...\end{table} with caption and label.
+fmt3 <- function(x) formatC(x, digits = 3, format = "f")
+
+star <- function(p) {
+  ifelse(p < 0.01, "^{***}", ifelse(p < 0.05, "^{**}", ifelse(p < 0.1, "^{*}", "")))
+}
+
+pull_row <- function(mod) {
+  b <- coef(mod)["treatment"]
+  s <- se(mod)["treatment"]
+  p <- pvalue(mod)["treatment"]
+  list(b = b, s = s, p = p)
+}
+
+r1 <- pull_row(did_baseline)
+r2 <- pull_row(did_incl3364)
+r3 <- pull_row(did_gap)
+
+lines <- c(
+  "\\begin{tabular}{lccc}",
+  "\\toprule",
+  " & \\multicolumn{1}{c}{(1) Baseline} & \\multicolumn{1}{c}{(2) Incl.\\ 3364} & \\multicolumn{1}{c}{(3) Gap only} \\\\",
+  "\\midrule",
+  sprintf(
+    "$\\text{ExImIntensity}_k \\times \\text{Post}_t$ & $%s%s$ & $%s%s$ & $%s%s$ \\\\",
+    fmt3(r1$b), star(r1$p), fmt3(r2$b), star(r2$p), fmt3(r3$b), star(r3$p)
+  ),
+  sprintf(
+    " & $(%s)$ & $(%s)$ & $(%s)$ \\\\",
+    fmt3(r1$s), fmt3(r2$s), fmt3(r3$s)
+  ),
+  "\\midrule",
+  "Industry FE     & Yes & Yes & Yes \\\\",
+  "Year-Month FE   & Yes & Yes & Yes \\\\",
+  sprintf(
+    "Observations    & %s & %s & %s \\\\",
+    format(nobs(did_baseline), big.mark = ","),
+    format(nobs(did_incl3364), big.mark = ","),
+    format(nobs(did_gap),      big.mark = ",")
+  ),
+  sprintf(
+    "Adj.\\ $R^2$     & %.3f & %.3f & %.3f \\\\",
+    r2(did_baseline, "ar2"),
+    r2(did_incl3364, "ar2"),
+    r2(did_gap,      "ar2")
+  ),
+  "\\bottomrule",
+  "\\end{tabular}"
 )
 
-message(sprintf("Saved: %s", out_path))
+writeLines(lines, out_tex)
+message(sprintf("Saved: %s", out_tex))
 
 # ---------------------------------------------------------------------------
 # 5. Save model objects
@@ -168,4 +221,5 @@ message(sprintf("  (2) Incl. 3364: beta = %.4f, SE = %.4f, N = %d",
   coef(did_incl3364)["treatment"], se(did_incl3364)["treatment"], nobs(did_incl3364)))
 message(sprintf("  (3) Gap only:   beta = %.4f, SE = %.4f, N = %d",
   coef(did_gap)["treatment"], se(did_gap)["treatment"], nobs(did_gap)))
-message(sprintf("  Output: %s", out_path))
+message(sprintf("  Output (docx): %s", out_docx))
+message(sprintf("  Output (tex):  %s", out_tex))

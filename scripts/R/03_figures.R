@@ -156,7 +156,328 @@ ggsave(file.path(FIG_DIR, "event_study.png"),
 message("Saved event_study.pdf and event_study.png")
 
 # ---------------------------------------------------------------------------
-# 3. Figure 2: Treatment Distribution
+# 2b. Figure 2: Event Study — short window (−18 to +48 months)
+# ---------------------------------------------------------------------------
+
+message("Building short-window event study figure...")
+
+did_event_short <- readRDS(file.path(OUT_DIR, "did_event_short.rds"))
+
+ct_short <- as.data.frame(coeftable(did_event_short))
+ct_short$event_time <- as.integer(
+  sub(".*::([-]?[0-9]+):.*", "\\1", rownames(ct_short))
+)
+
+plot_data_short <- bind_rows(ct_short, ref_row) |>
+  arrange(event_time) |>
+  mutate(
+    ci_lo  = Estimate - 1.96 * `Std. Error`,
+    ci_hi  = Estimate + 1.96 * `Std. Error`,
+    period = case_when(
+      event_time <  0L ~ "Pre-period",
+      event_time == 0L ~ "Reference",
+      event_time <= 5L ~ "Shutdown gap",
+      TRUE             ~ "Post-period"
+    )
+  )
+
+event_study_short_plot <- ggplot(plot_data_short, aes(x = event_time, y = Estimate)) +
+  annotate("rect",
+    xmin = GAP_START, xmax = GAP_END,
+    ymin = -Inf, ymax = Inf,
+    fill = shutdown_fill, alpha = 0.6
+  ) +
+  geom_hline(yintercept = 0, color = "grey40", linewidth = 0.4) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = accent_gray, linewidth = 0.5) +
+  geom_linerange(
+    aes(ymin = ci_lo, ymax = ci_hi,
+        color = period == "Pre-period"),
+    linewidth = 0.4, na.rm = TRUE
+  ) +
+  geom_point(
+    aes(color = period == "Pre-period",
+        shape = event_time == 0L),
+    size = 1.4, na.rm = FALSE
+  ) +
+  scale_color_manual(values = c("TRUE" = accent_gray, "FALSE" = primary_blue)) +
+  scale_shape_manual(values = c("TRUE" = 18, "FALSE" = 19)) +
+  annotate("text", x = 2.5, y = max(plot_data_short$ci_hi, na.rm = TRUE) * 0.92,
+    label = "Shutdown gap\n(Jul–Nov 2015)",
+    color = "#92400e", size = 2.8, hjust = 0.5) +
+  annotate("text", x = -0.4, y = max(plot_data_short$ci_hi, na.rm = TRUE) * 0.92,
+    label = "Charter\nlapse", color = accent_gray,
+    size = 2.6, hjust = 1) +
+  scale_x_continuous(
+    breaks = seq(-18, 48, by = 6),
+    labels = function(x) ifelse(x == 0, "Jun\n2015",
+                         paste0(ifelse(x > 0, "+", ""), x, "\nmo"))
+  ) +
+  labs(
+    title    = "Effect of Ex-Im Bank Shutdown on Manufacturing Exports (Short Window)",
+    subtitle = "Pre-period restricted to 18 months before shutdown | Continuous DiD: ExImIntensity_k × 1[month = t]",
+    x        = "Months relative to charter lapse (June 2015)",
+    y        = "Coefficient (log exports per unit intensity)",
+    caption  = paste0(
+      "Notes: 84 manufacturing NAICS-4 industries (NAICS 3364 excluded). ",
+      "95% CIs, SEs clustered at NAICS-4 level.\n",
+      "Shaded region = shutdown gap (Jul–Nov 2015). ",
+      "Pre-period restricted to 18 months before shutdown (Jan 2014–Jun 2015)."
+    )
+  ) +
+  theme_paper()
+
+ggsave(file.path(FIG_DIR, "event_study_short.pdf"),
+  event_study_short_plot, width = 10, height = 5, bg = "transparent")
+ggsave(file.path(FIG_DIR, "event_study_short.png"),
+  event_study_short_plot, width = 10, height = 5, dpi = 300, bg = "white")
+
+message("Saved event_study_short.pdf and event_study_short.png")
+
+# ---------------------------------------------------------------------------
+# 2c. Figure 3: Import Placebo Event Study
+# ---------------------------------------------------------------------------
+
+message("Building import placebo event study figure...")
+
+did_event_imports <- readRDS(file.path(OUT_DIR, "did_event_imports.rds"))
+
+ct_imp <- as.data.frame(coeftable(did_event_imports))
+ct_imp$event_time <- as.integer(
+  sub(".*::([-]?[0-9]+):.*", "\\1", rownames(ct_imp))
+)
+
+plot_data_imp <- bind_rows(ct_imp, ref_row) |>
+  arrange(event_time) |>
+  mutate(
+    ci_lo  = Estimate - 1.96 * `Std. Error`,
+    ci_hi  = Estimate + 1.96 * `Std. Error`,
+    period = case_when(
+      event_time <  0L ~ "Pre-period",
+      event_time == 0L ~ "Reference",
+      event_time <= 5L ~ "Shutdown gap",
+      TRUE             ~ "Post-period"
+    )
+  )
+
+import_placebo_plot <- ggplot(plot_data_imp, aes(x = event_time, y = Estimate)) +
+  annotate("rect",
+    xmin = GAP_START, xmax = GAP_END,
+    ymin = -Inf, ymax = Inf,
+    fill = shutdown_fill, alpha = 0.6
+  ) +
+  geom_hline(yintercept = 0, color = "grey40", linewidth = 0.4) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = accent_gray, linewidth = 0.5) +
+  geom_linerange(
+    aes(ymin = ci_lo, ymax = ci_hi,
+        color = period == "Pre-period"),
+    linewidth = 0.4, na.rm = TRUE
+  ) +
+  geom_point(
+    aes(color = period == "Pre-period",
+        shape = event_time == 0L),
+    size = 1.4, na.rm = FALSE
+  ) +
+  scale_color_manual(values = c("TRUE" = accent_gray, "FALSE" = primary_blue)) +
+  scale_shape_manual(values = c("TRUE" = 18, "FALSE" = 19)) +
+  annotate("text", x = 2.5, y = max(plot_data_imp$ci_hi, na.rm = TRUE) * 0.92,
+    label = "Shutdown gap\n(Jul–Nov 2015)",
+    color = "#92400e", size = 2.8, hjust = 0.5) +
+  annotate("text", x = -0.4, y = max(plot_data_imp$ci_hi, na.rm = TRUE) * 0.92,
+    label = "Charter\nlapse", color = accent_gray,
+    size = 2.6, hjust = 1) +
+  scale_x_continuous(
+    breaks = seq(-36, 48, by = 12),
+    labels = function(x) ifelse(x == 0, "Jun\n2015",
+                         paste0(ifelse(x > 0, "+", ""), x, "\nmo"))
+  ) +
+  labs(
+    title    = "Import Placebo: No Effect of Ex-Im Shutdown on Manufacturing Imports",
+    subtitle = "Outcome: log monthly imports | Supply-side shock predicts β ≈ 0",
+    x        = "Months relative to charter lapse (June 2015)",
+    y        = "Coefficient (log imports per unit intensity)",
+    caption  = paste0(
+      "Notes: 84 manufacturing NAICS-4 industries (NAICS 3364 excluded). ",
+      "95% CIs, SEs clustered at NAICS-4 level.\n",
+      "Placebo test: ExIm shutdown affected US export financing only; ",
+      "US imports should be unaffected."
+    )
+  ) +
+  theme_paper()
+
+ggsave(file.path(FIG_DIR, "import_placebo.pdf"),
+  import_placebo_plot, width = 10, height = 5, bg = "transparent")
+ggsave(file.path(FIG_DIR, "import_placebo.png"),
+  import_placebo_plot, width = 10, height = 5, dpi = 300, bg = "white")
+
+message("Saved import_placebo.pdf and import_placebo.png")
+
+# ---------------------------------------------------------------------------
+# 2d. Figures 4–5: Fake Shutdown Placebos (2012 and 2013)
+# ---------------------------------------------------------------------------
+
+message("Building fake shutdown placebo figures...")
+
+did_event_fake_list <- readRDS(file.path(OUT_DIR, "did_event_fake_shutdowns.rds"))
+
+fake_meta <- list(
+  "2012" = list(label = "July 2012", ref_label = "Jul\n2012", breaks = seq(-36, 18, by = 6)),
+  "2013" = list(label = "July 2013", ref_label = "Jul\n2013", breaks = seq(-36, 18, by = 6))
+)
+
+for (yr in names(did_event_fake_list)) {
+  meta <- fake_meta[[yr]]
+
+  ct_fake <- as.data.frame(coeftable(did_event_fake_list[[yr]]))
+  ct_fake$event_time <- as.integer(
+    sub(".*::([-]?[0-9]+):.*", "\\1", rownames(ct_fake))
+  )
+
+  plot_data_fake <- bind_rows(ct_fake, ref_row) |>
+    arrange(event_time) |>
+    mutate(
+      ci_lo  = Estimate - 1.96 * `Std. Error`,
+      ci_hi  = Estimate + 1.96 * `Std. Error`,
+      period = case_when(
+        event_time <  0L ~ "Pre-period",
+        event_time == 0L ~ "Reference",
+        event_time <= 5L ~ "Fake gap",
+        TRUE             ~ "Post-period"
+      )
+    )
+
+  fake_plot <- ggplot(plot_data_fake, aes(x = event_time, y = Estimate)) +
+    annotate("rect",
+      xmin = GAP_START, xmax = GAP_END,
+      ymin = -Inf, ymax = Inf,
+      fill = shutdown_fill, alpha = 0.6
+    ) +
+    geom_hline(yintercept = 0, color = "grey40", linewidth = 0.4) +
+    geom_vline(xintercept = 0, linetype = "dashed", color = accent_gray, linewidth = 0.5) +
+    geom_linerange(
+      aes(ymin = ci_lo, ymax = ci_hi,
+          color = period == "Pre-period"),
+      linewidth = 0.4, na.rm = TRUE
+    ) +
+    geom_point(
+      aes(color = period == "Pre-period",
+          shape = event_time == 0L),
+      size = 1.4, na.rm = FALSE
+    ) +
+    scale_color_manual(values = c("TRUE" = accent_gray, "FALSE" = primary_blue)) +
+    scale_shape_manual(values = c("TRUE" = 18, "FALSE" = 19)) +
+    annotate("text", x = 2.5, y = max(plot_data_fake$ci_hi, na.rm = TRUE) * 0.92,
+      label = "Fake gap\n(5 months)", color = "#92400e", size = 2.8, hjust = 0.5) +
+    annotate("text", x = -0.4, y = max(plot_data_fake$ci_hi, na.rm = TRUE) * 0.92,
+      label = "Fake\nlapse", color = accent_gray, size = 2.6, hjust = 1) +
+    scale_x_continuous(
+      breaks = meta$breaks,
+      labels = function(x) ifelse(x == 0, meta$ref_label,
+                           paste0(ifelse(x > 0, "+", ""), x, "\nmo"))
+    ) +
+    labs(
+      title    = sprintf("Fake Shutdown Placebo: %s", meta$label),
+      subtitle = "Outcome: log monthly exports | Sample restricted to 2002–2014 | Expected β ≈ 0",
+      x        = sprintf("Months relative to fake charter lapse (%s)", meta$label),
+      y        = "Coefficient (log exports per unit intensity)",
+      caption  = paste0(
+        "Notes: 84 manufacturing NAICS-4 industries (NAICS 3364 excluded). ",
+        "95% CIs, SEs clustered at NAICS-4 level.\n",
+        "Sample restricted to pre-2015 to avoid contamination from real treatment. ",
+        "Shaded region = 5-month fake gap."
+      )
+    ) +
+    theme_paper()
+
+  pdf_path <- file.path(FIG_DIR, sprintf("fake_placebo_%s.pdf", yr))
+  png_path <- file.path(FIG_DIR, sprintf("fake_placebo_%s.png", yr))
+
+  ggsave(pdf_path, fake_plot, width = 10, height = 5, bg = "transparent")
+  ggsave(png_path, fake_plot, width = 10, height = 5, dpi = 300, bg = "white")
+
+  message(sprintf("Saved fake_placebo_%s.pdf and .png", yr))
+}
+
+# ---------------------------------------------------------------------------
+# 2e. Figure 6: Aerospace Validity — Overlay (excl. vs. incl. 3364)
+# ---------------------------------------------------------------------------
+
+message("Building aerospace validity overlay figure...")
+
+did_event_incl3364 <- readRDS(file.path(OUT_DIR, "did_event_incl3364.rds"))
+
+ct_aero <- as.data.frame(coeftable(did_event_incl3364))
+ct_aero$event_time <- as.integer(
+  sub(".*::([-]?[0-9]+):.*", "\\1", rownames(ct_aero))
+)
+
+plot_aero <- bind_rows(ct_aero, ref_row) |>
+  arrange(event_time) |>
+  mutate(
+    ci_lo = Estimate - 1.96 * `Std. Error`,
+    ci_hi = Estimate + 1.96 * `Std. Error`,
+    spec  = "Incl. NAICS 3364 (Aerospace)"
+  )
+
+plot_main_labeled <- plot_data |>
+  mutate(spec = "Excl. NAICS 3364 (Primary)")
+
+overlay_data <- bind_rows(plot_main_labeled, plot_aero)
+
+aero_plot <- ggplot(overlay_data, aes(x = event_time, y = Estimate,
+                                      color = spec, fill = spec)) +
+  annotate("rect",
+    xmin = GAP_START, xmax = GAP_END,
+    ymin = -Inf, ymax = Inf,
+    fill = shutdown_fill, alpha = 0.6
+  ) +
+  geom_hline(yintercept = 0, color = "grey40", linewidth = 0.4) +
+  geom_vline(xintercept = 0, linetype = "dashed", color = accent_gray, linewidth = 0.5) +
+  geom_ribbon(aes(ymin = ci_lo, ymax = ci_hi), alpha = 0.12, color = NA, na.rm = TRUE) +
+  geom_line(linewidth = 0.6, na.rm = TRUE) +
+  geom_point(aes(shape = event_time == 0L), size = 1.2, na.rm = FALSE) +
+  scale_color_manual(
+    values = c(
+      "Excl. NAICS 3364 (Primary)"    = primary_blue,
+      "Incl. NAICS 3364 (Aerospace)"  = negative_red
+    )
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Excl. NAICS 3364 (Primary)"    = primary_blue,
+      "Incl. NAICS 3364 (Aerospace)"  = negative_red
+    )
+  ) +
+  scale_shape_manual(values = c("TRUE" = 18, "FALSE" = 19), guide = "none") +
+  scale_x_continuous(
+    breaks = seq(-36, 48, by = 12),
+    labels = function(x) ifelse(x == 0, "Jun\n2015",
+                         paste0(ifelse(x > 0, "+", ""), x, "\nmo"))
+  ) +
+  labs(
+    title    = "Aerospace Validity: Primary Spec vs. Including NAICS 3364",
+    subtitle = "NAICS 3364 (Boeing) is financially unconstrained — including it should not change results",
+    x        = "Months relative to charter lapse (June 2015)",
+    y        = "Coefficient (log exports per unit intensity)",
+    color    = NULL, fill = NULL,
+    caption  = paste0(
+      "Notes: Primary spec excludes NAICS 3364 (84 industries); ",
+      "alternative includes it (85 industries).\n",
+      "95% CI bands shown. SEs clustered at NAICS-4 level. ",
+      "Close tracking validates the aerospace exclusion."
+    )
+  ) +
+  theme_paper() +
+  theme(legend.position = "bottom")
+
+ggsave(file.path(FIG_DIR, "aerospace_validity.pdf"),
+  aero_plot, width = 10, height = 5, bg = "transparent")
+ggsave(file.path(FIG_DIR, "aerospace_validity.png"),
+  aero_plot, width = 10, height = 5, dpi = 300, bg = "white")
+
+message("Saved aerospace_validity.pdf and aerospace_validity.png")
+
+# ---------------------------------------------------------------------------
+# 5. Figure 7: Treatment Distribution
 # ---------------------------------------------------------------------------
 
 message("Building treatment distribution figure...")
@@ -205,4 +526,9 @@ message("Saved treatment_distribution.pdf and treatment_distribution.png")
 
 message(sprintf("\nFigures saved to: %s", FIG_DIR))
 message("  - event_study.pdf / .png")
+message("  - event_study_short.pdf / .png")
+message("  - import_placebo.pdf / .png")
+message("  - fake_placebo_2012.pdf / .png")
+message("  - fake_placebo_2013.pdf / .png")
+message("  - aerospace_validity.pdf / .png")
 message("  - treatment_distribution.pdf / .png")

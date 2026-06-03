@@ -1,33 +1,182 @@
 % ==============================================================================
-% Bibliography Template
+% Bibliography: Credit Constraints and Exports
 % ==============================================================================
-%
-% Add your bibliography entries here.
-% This file is referenced by both Beamer (.tex) and Quarto (.qmd) slides.
 %
 % Naming convention: AuthorYear_keyword
-% Example: Smith2024_causal_inference
+% Entries are grouped thematically.
 %
 % ==============================================================================
 
 % ------------------------------------------------------------------------------
-% EXAMPLE ENTRIES — delete these and add your own
+% ECA EFFECTIVENESS LITERATURE
 % ------------------------------------------------------------------------------
 
-@book{Example2024_book,
-  author    = {Lastname, Firstname},
-  title     = {An Example Book Title},
-  publisher = {Example University Press},
-  year      = {2024},
-  address   = {City, State}
+@article{Agarwal2018_exim,
+  author  = {Agarwal, Natasha and Wang, Zheng},
+  title   = {Does the {US} {EXIM} Bank Really Promote {US} Exports?},
+  journal = {The World Economy},
+  volume  = {41},
+  number  = {5},
+  pages   = {1378--1414},
+  year    = {2018},
+  doi     = {10.1111/twec.12537}
 }
 
-@article{Example2025_article,
-  author  = {Lastname, Firstname and Coauthor, Name},
-  title   = {An Example Journal Article Title},
-  journal = {Journal of Example Studies},
-  volume  = {10},
+@article{FelbermayerYalcin2013_eca,
+  author  = {Felbermayr, Gabriel and Yalcin, Erdal},
+  title   = {Export Credit Guarantees and Export Performance: An Empirical Analysis for {Germany}},
+  journal = {The World Economy},
+  volume  = {36},
+  number  = {8},
+  pages   = {967--999},
+  year    = {2013}
+}
+
+@article{MoserNestmannStirbock2008_eca,
+  author  = {Moser, Christoph and Nestmann, Thorsten and Stir{\"o}bock, Michael},
+  title   = {Political Risk and Export Promotion: Evidence from {Germany}},
+  journal = {The World Economy},
+  volume  = {31},
+  number  = {6},
+  pages   = {781--803},
+  year    = {2008}
+}
+
+@article{EggerUrl2006_eca,
+  author  = {Egger, Peter and Url, Thomas},
+  title   = {Public Export Credit Guarantees and Foreign Trade Structure: Evidence from {Austria}},
+  journal = {The World Economy},
+  volume  = {29},
+  number  = {4},
+  pages   = {399--418},
+  year    = {2006}
+}
+
+% ------------------------------------------------------------------------------
+% TRADE AND FINANCIAL FRICTIONS
+% ------------------------------------------------------------------------------
+
+@article{Chaney2016_liquidity,
+  author  = {Chaney, Thomas},
+  title   = {Liquidity Constrained Exporters},
+  journal = {Journal of Economic Dynamics and Control},
+  volume  = {72},
+  pages   = {141--154},
+  year    = {2016}
+}
+
+@article{Manova2013_credit,
+  author  = {Manova, Kalina},
+  title   = {Credit Constraints, Heterogeneous Firms, and International Trade},
+  journal = {Review of Economic Studies},
+  volume  = {80},
   number  = {2},
-  pages   = {100--125},
-  year    = {2025}
+  pages   = {711--744},
+  year    = {2013}
+}
+
+@article{Leibovici2021_financial,
+  author  = {Leibovici, Fernando},
+  title   = {Financial Development and International Trade},
+  journal = {Journal of Political Economy},
+  volume  = {129},
+  number  = {12},
+  pages   = {3405--3446},
+  year    = {2021}
+}
+
+@incollection{FoleyManova2015_survey,
+  author    = {Foley, C. Fritz and Manova, Kalina},
+  title     = {International Trade, Multinational Activity, and Corporate Finance},
+  booktitle = {Annual Review of Economics},
+  volume    = {7},
+  pages     = {119--146},
+  year      = {2015}
+}
+
+@article{NiepmannSchmidtEisenlohr2017_letters,
+  author  = {Niepmann, Friederike and Schmidt-Eisenlohr, Tim},
+  title   = {No Guarantees, No Trade: How Banks Affect Export Patterns},
+  journal = {Journal of International Economics},
+  volume  = {108},
+  pages   = {338--350},
+  year    = {2017}
+}
+
+% ------------------------------------------------------------------------------
+% HETEROGENEOUS FIRMS THEORY
+% ------------------------------------------------------------------------------
+
+@article{Melitz2003_firms,
+  author  = {Melitz, Marc J.},
+  title   = {The Impact of Trade on Intra-Industry Reallocations and Aggregate Industry Productivity},
+  journal = {Econometrica},
+  volume  = {71},
+  number  = {6},
+  pages   = {1695--1725},
+  year    = {2003}
+}
+
+% ------------------------------------------------------------------------------
+% DIFFERENCE-IN-DIFFERENCES METHODS
+% ------------------------------------------------------------------------------
+
+@article{CallawaySantAnna2021_did,
+  author  = {Callaway, Brantly and Sant'Anna, Pedro H. C.},
+  title   = {Difference-in-Differences with Multiple Time Periods},
+  journal = {Journal of Econometrics},
+  volume  = {225},
+  number  = {2},
+  pages   = {200--230},
+  year    = {2021}
+}
+
+@article{Roodman2019_wcb,
+  author  = {Roodman, David and Nielsen, Morten {\O}rregaard and MacKinnon, James G. and Webb, Matthew D.},
+  title   = {Fast and Wild: Bootstrap Inference in {Stata} Using \textit{boottest}},
+  journal = {The Stata Journal},
+  volume  = {19},
+  number  = {1},
+  pages   = {4--60},
+  year    = {2019}
+}
+
+@article{SantosSilvaTenreyro2006_ppml,
+  author  = {Santos Silva, Jo{\~a}o M. C. and Tenreyro, Silvana},
+  title   = {The Log of Gravity},
+  journal = {Review of Economics and Statistics},
+  volume  = {88},
+  number  = {4},
+  pages   = {641--658},
+  year    = {2006}
+}
+
+% ------------------------------------------------------------------------------
+% DATA SOURCES
+% ------------------------------------------------------------------------------
+
+@techreport{Census_usatrade,
+  author      = {{U.S. Census Bureau}},
+  title       = {{USA Trade Online}: U.S. International Trade Data},
+  institution = {U.S. Census Bureau},
+  year        = {2020},
+  note        = {Available at: \url{https://usatrade.census.gov}}
+}
+
+@techreport{ExIm_annualreport2015,
+  author      = {{Export-Import Bank of the United States}},
+  title       = {Annual Report 2015},
+  institution = {Export-Import Bank of the United States},
+  address     = {Washington, DC},
+  year        = {2015},
+  note        = {Available at: \url{https://www.exim.gov}}
+}
+
+@techreport{ExIm_annualreport2014,
+  author      = {{Export-Import Bank of the United States}},
+  title       = {Annual Report 2014},
+  institution = {Export-Import Bank of the United States},
+  address     = {Washington, DC},
+  year        = {2014},
+  note        = {Available at: \url{https://www.exim.gov}}
 }
